@@ -63,7 +63,7 @@ function jStats(L){
 }
 function statBox(t,s,sub){return `<div class="card j-stat"><div class="grp-h"><b>${t}</b>${sub||''}</div><div class="stats" style="padding:0 16px 14px">
   <div class="stat"><small>Печатей</small><b>${s.n}</b></div><div class="stat"><small>Удачных</small><b>${s.n?s.pct+' %':'—'}</b></div><div class="stat"><small>Время</small><b>${hrs(s.sec)}</b></div>
-  <div class="stat"><small>Пластик</small><b>${grams(s.g)}</b></div><div class="stat"><small>Электричество</small><b>${kwhTxt(s.kwh)}</b></div><div class="stat"><small>Всего</small><b>${money(s.cost,s.cur)}</b></div>
+  <div class="stat"><small>Пластик</small><b>${grams(s.g)}</b></div><div class="stat"><small>Свет</small><b>${kwhTxt(s.kwh)}</b></div><div class="stat"><small>Всего</small><b>${money(s.cost,s.cur)}</b></div>
   <div class="stat j-wide"><small>Из них: пластик ${money(s.cm,s.cur)} · свет ${money(s.ce,s.cur)}</small></div></div></div>`}
 
 // столбики по дням месяца: высота — часы печати
@@ -114,7 +114,7 @@ function entryHTML(e,L,p,now){
   const i=L.indexOf(e),g=jG(e),k=jKwh(e,p),[ri,rl]=J_RES[e.res]||J_RES.ok,cost=g/1000*p.kg+k*p.kwh;
   const dt=new Date(e.at).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:now.getFullYear()===new Date(e.at).getFullYear()?undefined:'numeric'});
   return `<div class="card ${jOpen===e.id?'open':''}" data-jid="${e.id}"><div class="card-h"><div class="ico">${ri}</div><div class="t"><b>${esc(e.f)}</b>
-    <span>${dt} · ${tfmt(e.dur)}${g?' · '+grams(g):''}${cost>0?' · '+money(cost,p.cur):''}${e.pr?' · '+esc(e.pr):''}</span></div><div class="chev">▸</div></div>
+    <span>${dt} · ${tfmt(e.dur)}${g?' · '+grams(g):''}${cost>0?' · '+money(cost,p.cur):''}${e.pr?' · '+esc(e.pr):''}</span></div><div class="chev">${ic('chevron-right')}</div></div>
     <div class="card-b"><div class="fgrid">
       <div><label>Материал</label><select class="f" data-jf="mat">${J_MATS.map(([m])=>`<option ${m===e.mat?'selected':''}>${m}</option>`).join('')}</select></div>
       <div><label>Результат</label><select class="f" data-jf="res">${Object.entries(J_RES).map(([kk,[ii,l]])=>`<option value="${kk}" ${kk===e.res?'selected':''}>${ii} ${l}</option>`).join('')}</select></div>

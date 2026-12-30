@@ -4,7 +4,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('ru-RU');
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
-const card=(i,t,s,body)=>`<div class="card"><div class="card-h"><div class="ico">${i}</div><div class="t"><b>${t}</b><span>${s||''}</span></div><div class="chev">▸</div></div><div class="card-b">${body}</div></div>`;
+const card=(i,t,s,body)=>`<div class="card"><div class="card-h"><div class="ico">${icoOf(i)}</div><div class="t"><b>${t}</b><span>${s||''}</span></div><div class="chev">${ic('chevron-right')}</div></div><div class="card-b">${body}</div></div>`;
 const chips=(list,cur,attr='v')=>list.map(([v,l])=>`<button class="chip ${v===cur?'on':''}" data-${attr}="${esc(v)}">${l}</button>`).join('');
 const link=site=>`<a href="https://${site}" target="_blank" rel="noopener">${site}</a>`;
 /* --- живая обратная связь: вибро, тост с «Вернуть», конфетти, тряска поля --- */
@@ -21,7 +21,7 @@ function toast(msg,undo){
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450);el.focus()}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cols=['#3DDC84','#A7F3C9','#EDF1EE','#22C55E','#F5C451'];
+  const cols=['#7AA2FF','#2F5BE0','#F2F4F7','#4CC38A','#F0B849'];
   for(let i=0;i<36;i++){const c=document.createElement('i');c.className='confetti';
     c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.3+'s';
@@ -30,20 +30,14 @@ function confetti(){
 const emptyBox=(ico,title,text,btn)=>`<div class="empty"><span class="e-ico">${ico}</span><b>${title}</b>${text}${btn?'<br>'+btn:''}</div>`;
 
 /* тема: тёмная → светлая → как в системе */
-const THEMES=[['dark','🌙','Тёмная тема'],['light','☀️','Светлая тема'],['auto','🌗','Как в системе']];
-function applyTheme(t){document.documentElement.dataset.theme=t;const T=THEMES.find(x=>x[0]===t)||THEMES[0];$('theme').textContent=T[1];
+const THEMES=[['dark','moon','Тёмная тема'],['light','sun','Светлая тема'],['auto','sun-moon','Как в системе']];
+function applyTheme(t){document.documentElement.dataset.theme=t;const T=THEMES.find(x=>x[0]===t)||THEMES[0];$('theme').innerHTML=ic(T[1]);
   const light=t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
-  document.querySelector('meta[name=theme-color]').content=light?'#F3F5F4':'#0A0C0B'}
+  document.querySelector('meta[name=theme-color]').content=light?'#F4F5F8':'#16181D'}
 applyTheme(store.get('k2theme','dark'));
 $('theme').onclick=()=>{const i=THEMES.findIndex(x=>x[0]===store.get('k2theme','dark')),n=THEMES[(i+1)%THEMES.length];
   store.set('k2theme',n[0]);applyTheme(n[0]);buzz(6);toast(n[2])};
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>applyTheme(store.get('k2theme','dark')));
-
-/* приветствие по времени суток */
-(function(){const h=new Date().getHours();
-  const g=h<5||h>=23?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
-  $('greet').textContent=g+'! '+(h<5||h>=23?'Принтер тоже не спит?':'Что печатаем сегодня?');
-})();
 
 /* ================= ПРОБЛЕМЫ ================= */
 // Поиск видео по проблеме: русский запрос, английский запрос, Rutube
@@ -78,7 +72,7 @@ $('plist').addEventListener('click',e=>{if(!e.target.closest('[data-preset]'))re
 const TIPS=PROBLEMS.filter(p=>p.tip);
 let tipI=Math.floor(Date.now()/864e5)%TIPS.length;
 function renderTip(anim){const p=TIPS[tipI];
-  $('daytip').innerHTML=`<div class="dt-h"><b>💡 Совет дня</b><button id="tipnext">Ещё ↻</button></div><p class="${anim?'swap':''}">${p.tip}</p><small>Из темы «<a href="#" data-tipgo>${p.t}</a>»</small>`}
+  $('daytip').innerHTML=`<div class="dt-h"><b>Совет дня</b><button id="tipnext">Другой совет</button></div><p class="${anim?'swap':''}">${p.tip}</p><small>Из темы «<a href="#" data-tipgo>${p.t}</a>»</small>`}
 $('daytip').onclick=e=>{
   if(e.target.closest('#tipnext')){tipI=(tipI+1)%TIPS.length;renderTip(true);buzz(5);return}
   if(!e.target.closest('[data-tipgo]'))return;e.preventDefault();
@@ -135,7 +129,7 @@ function renderBrands(){
   const S=store.get('k2suppliers',[]);
   const mine=S.map((s,i)=>({s,i})).filter(x=>m(x.s));
   $('suplist').innerHTML=mine.length?`<div class="chips-lbl">Мои поставщики</div>`+mine.map(({s,i})=>`
-    <div class="card"><div class="card-h"><div class="ico">🏪</div><div class="t"><b>${esc(s.n)}<i class="mine">моё</i></b><span>${esc(s.mat||'')}${s.r?' · '+'★'.repeat(s.r):''}</span></div><div class="chev">▸</div></div>
+    <div class="card"><div class="card-h"><div class="ico">🏪</div><div class="t"><b>${esc(s.n)}<i class="mine">моё</i></b><span>${esc(s.mat||'')}${s.r?' · '+'★'.repeat(s.r):''}</span></div><div class="chev">${ic('chevron-right')}</div></div>
     <div class="card-b"><div class="kv">
       ${s.site?`<div><span>Контакт</span><b>${supLink(s.site)}</b></div>`:''}
       ${s.mat?`<div><span>Материалы</span>${esc(s.mat)}</div>`:''}
@@ -241,7 +235,7 @@ const TOOLS=[['🧮','Стоимость печати','c-w'],['📏','Оста�
   ['🧪','Экструдер','k-old'],['🌊','Поток','k-fr'],['🗼','Pressure Advance','k-ps'],['🌡️','Башни','k-ts'],['📐','Усадка','k-de'],['🔩','Крепёж и допуски','t-fast']];
 function renderTools(){
   const F=GUIDE.find(s=>s.tool);
-  $('tgrid').innerHTML=TOOLS.map(([i,t,id])=>`<button class="tl" data-to="${id}"><i>${i}</i>${t}</button>`).join('');
+  $('tgrid').innerHTML=TOOLS.map(([i,t,id])=>`<button class="tl" data-to="${id}"><i>${icoOf(i)}</i>${t}</button>`).join('');
   $('tlist').innerHTML=`<div class="chips-lbl">Калькуляторы</div>`+toolsHTML()+calibHTML()
     +(F?`<div class="chips-lbl" id="t-fast" style="margin-top:16px">${F.sec}</div>`+F.items.map(a=>card(a.i,a.t,a.s,a.b)).join(''):'');
   calc();calibCalc();

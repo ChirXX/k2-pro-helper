@@ -3,36 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0C0B">
+<meta name="theme-color" content="#16181D">
 <script>document.documentElement.dataset.theme=(function(){try{return JSON.parse(localStorage.getItem("k2theme"))||"dark"}catch(e){return "dark"}})()</script>
 <title>3D Помощник</title>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 4h10v5h-10z" fill="#04140B"/><path d="M13 9h6l-2 4h-2z" fill="#04140B"/><rect x="5" y="16" width="12" height="3.4" rx="1.7" fill="#fff"/><rect x="5" y="21" width="22" height="3.4" rx="1.7" fill="#D1FAE5"/><rect x="5" y="26" width="22" height="3.4" rx="1.7" fill="#A7F3D0"/></svg></div><div><h1>3D Помощник</h1><small id="greet">Справочник по 3D-печати</small></div><button class="thm" id="theme" aria-label="Тема оформления">🌙</button></div>
+  <div class="brand"><h1>3D Помощник</h1><button class="thm" id="theme" aria-label="Тема оформления"></button></div>
 </header>
 
 <main>
   <!-- СПРАВОЧНИК: проблемы, принтеры, материалы, статьи -->
   <section id="s-ref" class="active">
-    <div class="seg rtabs" id="rseg"><button data-v="problems" class="on"><i>🛠️</i>Проблемы</button><button data-v="printers"><i>🖨️</i>Принтеры</button><button data-v="materials"><i>🧵</i>Материалы</button><button data-v="guide"><i>📖</i>Статьи</button></div>
+    <div class="seg rtabs" id="rseg"><button data-v="problems" class="on">Проблемы</button><button data-v="printers">Принтеры</button><button data-v="materials">Материалы</button><button data-v="guide">Статьи</button></div>
   <div id="r-problems">
     <h2>Что случилось?</h2>
-    <p class="sub">Опиши, что видишь, — подскажу, как починить. Меняй по одной настройке за раз: так проще найти виновника.</p>
-    <div class="daytip" id="daytip"></div>
     <input class="search" id="q" type="search" placeholder="Например: не липнет, паутина, щёлкает…" autocomplete="off">
     <div class="chips" id="pcats"></div>
     <div class="chips-lbl">Мой принтер</div>
     <div class="chips alt" id="pbrands"></div>
-    <div id="plist"></div>
+    <div id="plist" class="glist"></div>
+    <div class="daytip" id="daytip"></div>
   </div>
 
   <div id="r-printers" hidden>
     <h2>Принтеры</h2>
     <p class="sub">Знакомься с машинами: сильные стороны, капризы и как с ними подружиться.</p>
     <div class="chips" id="prbrands"></div>
-    <div id="prlist"></div>
+    <div id="prlist" class="glist"></div>
     <div class="warn">⚠️ Характеристики — по данным производителей. Модели обновляются: точные данные и инструкции смотри на официальном сайте (указан в карточке).</div>
   </div>
 
@@ -61,7 +60,7 @@
         <div class="row"><button class="btn2" id="sf-cancel">Передумал</button><button class="btn2 acc" id="sf-save">Сохранить</button></div>
       </div></div>
       <div id="suplist"></div>
-      <div id="brandlist"></div>
+      <div id="brandlist" class="glist"></div>
     </div>
   </div>
 
@@ -70,7 +69,7 @@
     <p class="sub">От первого включения до тонкой настройки — простыми словами.</p>
     <input class="search" id="gq" type="search" placeholder="Что хочешь узнать?" autocomplete="off">
     <div class="chips" id="gsecs"></div>
-    <div id="glist"></div>
+    <div id="glist" class="glist"></div>
   </div>
   </section>
 
@@ -85,7 +84,7 @@
   <!-- ИДЕИ: модели и видео -->
   <section id="s-video">
     <h2>Идеи</h2>
-    <div class="seg" id="iseg"><button data-v="models" class="on">🧩 Модели</button><button data-v="video">🎬 Видео</button></div>
+    <div class="seg" id="iseg"><button data-v="models" class="on">Модели</button><button data-v="video">Видео</button></div>
 
     <div id="i-models">
       <p class="sub">Что бы напечатать? Популярные и новые модели с MakerWorld и Printables.</p>
@@ -107,7 +106,7 @@
       <div class="vbar"><span id="vstatus" class="vstatus"></span><span><button class="reset" id="vmanage">⚙️ Каналы</button> <button class="reset" id="vrefresh">↻ Обновить</button></span></div>
       <div id="vlist"></div>
       <div class="card" id="vc-card" style="margin-top:14px">
-        <div class="card-h"><div class="ico">⚙️</div><div class="t"><b>Каналы</b><span>добавить свой, убрать лишний</span></div><div class="chev">▸</div></div>
+        <div class="card-h"><div class="ico" data-ic="settings-2"></div><div class="t"><b>Каналы</b><span>добавить свой, убрать лишний</span></div><div class="chev" data-ic="chevron-right"></div></div>
         <div class="card-b">
           <label class="fl">Добавить канал: ссылка, @имя или ID</label>
           <input class="f" id="vc-in" placeholder="https://www.youtube.com/@CNCKitchen" autocomplete="off">
@@ -124,13 +123,11 @@
 
   <!-- МОЁ -->
   <section id="s-my">
-    <div class="seg" id="myseg"><button data-v="printer" class="on">📡 Принтер</button><button data-v="journal">📒 Журнал</button><button data-v="care">Уход</button><button data-v="notes">Заметки</button></div>
+    <div class="seg" id="myseg"><button data-v="printer" class="on">Принтер</button><button data-v="journal">Журнал</button><button data-v="care">Уход</button><button data-v="notes">Заметки</button></div>
     <div id="my-printer">
-      <h2>Мой принтер</h2>
-      <p class="sub">Следи за печатью с телефона: температура, прогресс, сколько осталось.</p>
       <div id="pr-body"></div>
       <div class="card" id="pr-remote" style="margin-top:14px">
-        <div class="card-h"><div class="ico">🌍</div><div class="t"><b>Смотреть принтер не из дома</b><span>почему не работает через мобильный интернет</span></div><div class="chev">▸</div></div>
+        <div class="card-h"><div class="ico" data-ic="house"></div><div class="t"><b>Смотреть принтер не из дома</b><span>почему не работает через мобильный интернет</span></div><div class="chev" data-ic="chevron-right"></div></div>
         <div class="card-b">
           <p>Приложение подключается к принтеру напрямую, по адресу вида <b>192.168.x.x</b>. Такие адреса существуют только внутри домашней сети, поэтому из мобильного интернета или чужого Wi-Fi до принтера не достучаться. Это ограничение сети, а не приложения.</p>
           <div class="lbl">Что можно сделать</div>
@@ -165,13 +162,14 @@
 </main>
 
 <nav id="nav">
-  <button data-s="s-ref" class="on"><span class="ni">📚</span>Справочник</button>
-  <button data-s="s-tools"><span class="ni">🧰</span>Инструменты</button>
-  <button data-s="s-video"><span class="ni">🧩</span>Идеи</button>
-  <button data-s="s-my"><span class="ni">📝</span>Моё</button>
+  <button data-s="s-ref" class="on"><span class="ni" data-ic="book-open"></span>Справочник</button>
+  <button data-s="s-tools"><span class="ni" data-ic="wrench"></span>Инструменты</button>
+  <button data-s="s-video"><span class="ni" data-ic="shapes"></span>Идеи</button>
+  <button data-s="s-my"><span class="ni" data-ic="printer"></span>Моё</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"><span></span><button hidden></button></div>
 
+<script src="js/icons.js"></script>
 <script src="js/problems.js"></script>
 <script src="js/printers.js"></script>
 <script src="js/materials.js"></script>
