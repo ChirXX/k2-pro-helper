@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Цвета виджета: те же, что в www/css/app.css. Тема — как в системе. -->
+<resources>
+    <color name="w_bg">#FF1F2228</color>
+    <color name="w_line">#FF343943</color>
+    <color name="w_text">#FFF2F4F7</color>
+    <color name="w_soft">#FFCDD2DB</color>
+    <color name="w_muted">#FF9BA3B1</color>
+    <color name="w_btn">#FF2A2E36</color>
+    <color name="w_acc">#FF5BD493</color>
+    <color name="w_on_acc">#FF06210F</color>
+    <color name="w_warn">#FFF0B849</color>
+    <color name="w_danger">#FFFF8080</color>
+    <color name="w_idle">#FF808998</color>
+</resources>

@@ -110,8 +110,8 @@ async function moonStart(P){
 let lastView=null;
 function onTelemetry(v){
   // завершение печати — маленький праздник
-  if(PS.lastState&&PS.lastState!=='done'&&v.s==='done'){confetti();buzz([30,80,30]);toast('Печать готова! 🎉')}
-  if(PS.lastState&&PS.lastState!=='error'&&v.s==='error'){buzz([200,100,200]);toast('Принтер сообщает об ошибке ⚠️')}
+  if(PS.lastState&&PS.lastState!=='done'&&v.s==='done'){confetti();buzz([30,80,30]);toast('Печать готова!')}
+  if(PS.lastState&&PS.lastState!=='error'&&v.s==='error'){buzz([200,100,200]);toast('Принтер сообщает об ошибке')}
   const P=prList()[PS.idx];
   if(P){
     try{jAuto(P,v,PS.job)}catch(e){}
@@ -135,7 +135,7 @@ async function notifySync(P,v){
   if(PS.notif[id]&&Math.abs(PS.notif[id]-at)<180000)return;
   PS.notif[id]=at;
   try{const p=await ln.checkPermissions();if(p.display!=='granted')return;
-    await ln.schedule({notifications:[{id,title:'Печать должна быть готова ✅',
+    await ln.schedule({notifications:[{id,title:'Печать должна быть готова',
       body:`«${v.file}» на «${P.n||P.host}» — по расчёту принтера. Загляни проверить!`,schedule:{at:new Date(at),allowWhileIdle:true}}]})}
   catch(e){}
 }
@@ -214,7 +214,7 @@ function prForm(i){
     <label class="fl">Тип</label><select class="f" id="pf-t">${PR_TYPES.map(([v,l])=>`<option value="${v}" ${v===P.type?'selected':''}>${l}</option>`).join('')}</select>
     <label class="ck"><input type="checkbox" id="pf-c" ${P.ctl!==false?'checked':''}> Разрешить управление: пауза, стоп, температуры, скорость, подсветка</label>
     <label class="ck"><input type="checkbox" id="pf-nt" ${P.nt!==false?'checked':''}> Уведомить, когда печать должна закончиться — даже если приложение закрыто</label>
-    <div class="tip">💡 IP-адрес показан на экране принтера в настройках сети (Wi-Fi / LAN). Телефон должен быть в той же Wi-Fi сети — из мобильного интернета принтер напрямую не виден. Лучше закрепить за принтером постоянный адрес в роутере.</div>
+    <div class="tip">IP-адрес показан на экране принтера в настройках сети (Wi-Fi / LAN). Телефон должен быть в той же Wi-Fi сети — из мобильного интернета принтер напрямую не виден. Лучше закрепить за принтером постоянный адрес в роутере.</div>
     <div class="row">${prList().length?'<button class="btn2" id="pf-cancel">Передумал</button>':''}<button class="btn2 acc" id="pf-save" data-i="${i}">Подключить</button></div>
   </div></div>`;
 }
@@ -234,14 +234,14 @@ function renderPrinter(){
   const box=$('pr-body');if(!box)return;
   const L=prList();
   if(PS.form!=null){box.innerHTML=prForm(PS.form);return}
-  if(!L.length){box.innerHTML=emptyBox('📡','Подключи свой принтер','Смотри температуру, прогресс и оставшееся время прямо в телефоне. Нужен только IP-адрес принтера.','<button class="btn2 acc" id="pr-add">＋ Добавить принтер</button>');return}
+  if(!L.length){box.innerHTML=emptyBox('📡','Подключи свой принтер','Смотри температуру, прогресс и оставшееся время прямо в телефоне. Нужен только IP-адрес принтера.','<button class="btn2 acc" id="pr-add">Добавить принтер</button>');return}
   const P=L[PS.idx]||L[0],v=PS.status==='on'?lastView:null;
   const chipsH=`<div class="chips">${L.map((p,i)=>`<button class="chip ${i===PS.idx?'on':''}" data-pi="${i}">${esc(p.n||p.host)}</button>`).join('')}<button class="chip add" id="pr-add" aria-label="Добавить принтер">${ic('plus')}</button></div>`;
   let main;
   if(PS.status==='connecting')main=`<div class="pr-st"><span class="vstatus busy">Подключаюсь к ${esc(P.host)}…</span></div>`;
   else if(PS.status==='fail'||PS.status==='lost')main=emptyBox(onCell()?'📶':'🔌',onCell()?'Телефон в мобильном интернете':esc(PS.err||'Нет связи'),
     onCell()?`Из мобильного интернета до домашнего адреса ${esc(P.host)} не достучаться — он виден только внутри домашней сети. Подключись к домашнему Wi-Fi или включи VPN домой (см. «Смотреть принтер не из дома» ниже).`
-    :`Проверь, что принтер включён, телефон в той же Wi-Fi сети (или включён VPN домой), а адрес ${esc(P.host)} верный.`,'<button class="btn2 acc" id="pr-retry">Попробовать снова</button>'+(P.type==='creality'&&HOME()?'<button class="btn2 more" id="pr-cloud">☁ Управлять через Creality Cloud</button><span class="sub" style="display:block;margin-top:6px">Не дома — открой Creality Cloud: там «Верстак» → твой принтер. Дома всё снова здесь, так быстрее.</span>':''));
+    :`Проверь, что принтер включён, телефон в той же Wi-Fi сети (или включён VPN домой), а адрес ${esc(P.host)} верный.`,'<button class="btn2 acc" id="pr-retry">Попробовать снова</button>'+(P.type==='creality'&&HOME()?'<button class="btn2 more" id="pr-cloud"> Управлять через Creality Cloud</button><span class="sub" style="display:block;margin-top:6px">Не дома — открой Creality Cloud: там «Верстак» → твой принтер. Дома всё снова здесь, так быстрее.</span>':''));
   else if(v){
     const txt=ST_TXT[v.s]||ST_TXT.idle,job=['printing','paused','preparing','done'].includes(v.s)&&v.file;
     const prevSrc=`http://${P.host}/downloads/original/current_print_image.png?t=${encodeURIComponent(v.file)}`;
@@ -345,13 +345,13 @@ async function run(kind,val,okMsg){
 const TPRESET=[['PLA',210,60],['PETG',240,75],['ABS / ASA',250,100],['Остудить',0,0]];
 async function onCtl(k){
   const v=lastView;if(!v)return;const printing=['printing','preparing'].includes(v.s);
-  if(k==='pause'){if(await ask('Поставить на паузу?','Сопло отъедет от модели, печать можно будет продолжить.','Пауза'))run('pause',0,'Ставлю на паузу ⏸');return}
+  if(k==='pause'){if(await ask('Поставить на паузу?','Сопло отъедет от модели, печать можно будет продолжить.','Пауза'))run('pause',0,'Ставлю на паузу');return}
   if(k==='resume'){run('resume',0,'Продолжаю печать ▶');return}
-  if(k==='stop'){if(await ask('Остановить печать?','Печать «'+esc(v.file)+'» будет прервана. Продолжить её потом не получится.','Остановить',true))run('stop',0,'Останавливаю печать ⏹');return}
-  if(k==='light'){run('light',!v.light,v.light?'Выключаю подсветку':'Включаю подсветку 💡');return}
+  if(k==='stop'){if(await ask('Остановить печать?','Печать «'+esc(v.file)+'» будет прервана. Продолжить её потом не получится.','Остановить',true))run('stop',0,'Останавливаю печать');return}
+  if(k==='light'){run('light',!v.light,v.light?'Выключаю подсветку':'Включаю подсветку');return}
   if(k==='temps'){
     const row=(id,l,cur,max)=>`<label class="fl">${l} <span class="sh-cur">задано ${deg(cur)}, макс. ${max}°</span></label><input class="f" type="number" inputmode="numeric" min="0" max="${max}" id="${id}" value="${cur!=null?Math.round(cur):0}">`;
-    const o=sheet(`<b class="sh-t">🌡 Температуры</b>
+    const o=sheet(`<b class="sh-t">Температуры</b>
       <div class="chips" style="padding-top:8px">${TPRESET.map(([n,a,b])=>`<button class="chip" data-tp="${a},${b}">${n}${a?` ${a}/${b}°`:''}</button>`).join('')}</div>
       ${row('t-noz','Сопло',v.nozT,v.maxNoz)}${row('t-bed','Стол',v.bedT,v.maxBed)}${v.boxCtl?row('t-box','Камера (подогрев)',v.boxT,v.maxBox):''}
       <p class="sh-p" style="font-size:13px">Заданные значения уже стоят в полях. 0 — выключить нагрев. Температуры для своего пластика смотри на катушке и в Справочнике → «Материалы».</p>
@@ -367,19 +367,19 @@ async function onCtl(k){
       closeSheet();if(!ch.length){toast('Ничего не изменилось');return}
       if(printing&&!await ask('Идёт печать','Резкая смена температуры может испортить модель: '+ch.map(c=>c[2]+' → '+c[1]+'°').join(', ')+'. Точно меняем?','Изменить',true))return;
       for(const [kind,n] of ch)await prCmd(kind,n).catch(e=>toast('Не получилось: '+e.message));
-      buzz(12);toast('Температуры отправлены 🌡');
+      buzz(12);toast('Температуры отправлены');
     });return}
   if(k==='speed'){
     const cur=Math.round(v.speed||100);
-    const o=sheet(`<b class="sh-t">⚡ Скорость печати</b><div class="sp-val"><span id="sp-n">${cur}</span> %</div>
+    const o=sheet(`<b class="sh-t">Скорость печати</b><div class="sp-val"><span id="sp-n">${cur}</span> %</div>
       <input type="range" id="sp-r" min="30" max="200" step="5" value="${cur}">
-      <div class="chips" style="padding-top:10px">${[[50,'🐢 50 %'],[75,'75 %'],[100,'100 % — как в слайсере'],[125,'125 %'],[150,'🐇 150 %']].map(([n,l])=>`<button class="chip" data-sp="${n}">${l}</button>`).join('')}</div>
+      <div class="chips" style="padding-top:10px">${[[50,'50 %'],[75,'75 %'],[100,'100 % — как в слайсере'],[125,'125 %'],[150,'150 %']].map(([n,l])=>`<button class="chip" data-sp="${n}">${l}</button>`).join('')}</div>
       <p class="sh-p" style="font-size:13px">Меняет скорость текущей печати. Быстрее — выше риск недоэкструзии и хуже поверхность; медленнее помогает на сложных участках.</p>
       <div class="row"><button class="btn2" data-x="0">Отмена</button><button class="btn2 acc" data-x="1">Применить</button></div>`);
     o.addEventListener('input',()=>{$('sp-n').textContent=$('sp-r').value});
     o.addEventListener('click',e=>{const c=e.target.closest('[data-sp]');if(c){$('sp-r').value=c.dataset.sp;$('sp-n').textContent=c.dataset.sp;return}
       const x=e.target.closest('[data-x]');if(!x&&!e.target.classList.contains('sh-bg'))return;
-      const n=+$('sp-r').value;closeSheet();if(x&&x.dataset.x==='1'&&n!==cur)run('speed',n,`Скорость ${n} % ⚡`)});
+      const n=+$('sp-r').value;closeSheet();if(x&&x.dataset.x==='1'&&n!==cur)run('speed',n,`Скорость ${n} %`)});
   }
 }
 
@@ -418,7 +418,7 @@ function homeOffline(){const h=HOME();if(h)h.offline().catch(()=>{})}
 async function addWidget(){
   const h=HOME();if(!h)return;
   try{const r=await h.addWidget();
-    if(r.ok)toast('Подтверди добавление виджета — и он появится на главном экране 📌');
+    if(r.ok)toast('Подтверди добавление виджета — и он появится на главном экране');
     else toast('Добавь вручную: долгое нажатие на пустом месте главного экрана → «Виджеты» → «3D Помощник»')}
   catch(e){toast('Не получилось добавить виджет')}
   setTimeout(homeInfo,4000);

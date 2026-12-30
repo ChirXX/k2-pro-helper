@@ -8,6 +8,7 @@
     <string name="widget_pic">Снимок принтера</string>
     <string name="widget_loading">Загрузка…</string>
     <string name="widget_refresh">Обновить</string>
-    <string name="widget_pause">⏸ Пауза</string>
-    <string name="widget_cam">📷 Камера</string>
+    <string name="widget_pause">Пауза</string>
+    <string name="widget_cam">Камера</string>
+    <string name="widget_light">Свет</string>
 </resources>

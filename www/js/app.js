@@ -21,13 +21,13 @@ function toast(msg,undo){
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450);el.focus()}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const cols=['#7AA2FF','#2F5BE0','#F2F4F7','#4CC38A','#F0B849'];
+  const cols=['#5BD493','#167A3E','#F2F4F7','#A7E8C3','#F0B849'];
   for(let i=0;i<36;i++){const c=document.createElement('i');c.className='confetti';
     c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
     c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.3+'s';
     document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
 }
-const emptyBox=(ico,title,text,btn)=>`<div class="empty"><span class="e-ico">${ico}</span><b>${title}</b>${text}${btn?'<br>'+btn:''}</div>`;
+const emptyBox=(ico,title,text,btn)=>`<div class="empty"><span class="e-ico">${icoOf(ico)}</span><b>${title}</b>${text}${btn?'<br>'+btn:''}</div>`;
 
 /* тема: тёмная → светлая → как в системе */
 const THEMES=[['dark','moon','Тёмная тема'],['light','sun','Светлая тема'],['auto','sun-moon','Как в системе']];
@@ -63,7 +63,7 @@ function renderP(){
   // сначала проблемы выбранной марки
   if(pbrand!=='all')L.sort((a,b)=>(b.b===pbrand)-(a.b===pbrand));
   $('plist').innerHTML=L.length?L.map(p=>card(p.i,p.t,(p.b?`<i class="tag">${BRANDS[p.b]}</i>`:'')+p.s,
-    `<div class="lbl">Почему</div><ul>${li(p.why)}</ul><div class="lbl">Что сделать</div><ol>${li(p.fix)}</ol>${p.tip?`<div class="tip">💡 ${p.tip}</div>`:''}${videoLinks(p)}`)).join('')
+    `<div class="lbl">Почему</div><ul>${li(p.why)}</ul><div class="lbl">Что сделать</div><ol>${li(p.fix)}</ol>${p.tip?`<div class="tip">${p.tip}</div>`:''}${videoLinks(p)}`)).join('')
     :emptyBox('🔍','Хм, такого пока нет','Попробуй сказать проще — «липнет», «полосы», «щёлкает» — или сбрось фильтры.','<button class="btn2" data-preset>Сбросить фильтры</button>');
 }
 $('plist').addEventListener('click',e=>{if(!e.target.closest('[data-preset]'))return;
@@ -96,7 +96,7 @@ function renderPr(){
       <div class="lbl">Особенности</div><ul>${li(p.feat)}</ul>
       <div class="lbl">Советы</div><ul>${li(p.tips)}</ul>
       ${p.guides?`<div class="lbl">Подробно</div>${p.guides.map(g=>card(g.i,g.t,g.s,g.b)).join('')}`:''}
-      <div class="row">${cnt?`<button class="btn2 acc" data-gob="${p.b}">Типичные проблемы (${cnt}) →</button>`:''}<a class="btn2" href="https://${p.site}" target="_blank" rel="noopener">🌐 ${p.site}</a></div>`;
+      <div class="row">${cnt?`<button class="btn2 acc" data-gob="${p.b}">Типичные проблемы (${cnt})</button>`:''}<a class="btn2" href="https://${p.site}" target="_blank" rel="noopener">${p.site}</a></div>`;
     return card('🖨️',p.n,`${BRANDS[p.b]} · ${p.type}`,body);
   }).join('');
 }
@@ -106,12 +106,14 @@ $('prlist').addEventListener('click',e=>{const b=e.target.closest('[data-gob]');
 
 /* ================= МАТЕРИАЛЫ ================= */
 let mg='Все';
+// «✅ Да», «⚠️ …», «❌ …» из данных → цвет вместо значка
+const multiHTML=m=>`<b class="${m[0]==='✅'?'g':m[0]==='❌'?'r':'y'}">${m.replace(/^\S+ /,'')}</b>`;
 function renderMat(){
   $('mgroups').innerHTML=chips(["Все",...new Set(MATERIALS.map(m=>m.g))].map(g=>[g,g]),mg);
   $('matlist').innerHTML=MATERIALS.filter(m=>mg==='Все'||m.g===mg).map(f=>`
   <div class="card"><div class="fil-top"><div class="fil-name"><b>${f.n}</b><span class="badge ${f.d[1]}">${f.d[0]}</span></div>
   <div class="stats"><div class="stat"><small>Сопло</small><b>${f.noz}</b></div><div class="stat"><small>Стол</small><b>${f.bed}</b></div><div class="stat"><small>Камера</small><b>${f.cham}</b></div></div>
-  <div class="stats" style="margin-top:8px"><div class="stat"><small>Обдув</small><b>${f.fan}</b></div><div class="stat"><small>Сушка</small><b>${f.dry.replace(" · ","<br>")}</b></div><div class="stat"><small>CFS / AMS</small><b>${f.multi}</b></div></div></div>
+  <div class="stats" style="margin-top:8px"><div class="stat"><small>Обдув</small><b>${f.fan}</b></div><div class="stat"><small>Сушка</small><b>${f.dry.replace(" · ","<br>")}</b></div><div class="stat"><small>CFS / AMS</small>${multiHTML(f.multi)}</div></div></div>
   <ul class="fil-notes">${li(f.notes)}</ul></div>`).join('');
 }
 $('mgroups').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;mg=b.dataset.v;renderMat()};
@@ -129,7 +131,7 @@ function renderBrands(){
   const S=store.get('k2suppliers',[]);
   const mine=S.map((s,i)=>({s,i})).filter(x=>m(x.s));
   $('suplist').innerHTML=mine.length?`<div class="chips-lbl">Мои поставщики</div>`+mine.map(({s,i})=>`
-    <div class="card"><div class="card-h"><div class="ico">🏪</div><div class="t"><b>${esc(s.n)}<i class="mine">моё</i></b><span>${esc(s.mat||'')}${s.r?' · '+'★'.repeat(s.r):''}</span></div><div class="chev">${ic('chevron-right')}</div></div>
+    <div class="card"><div class="card-h"><div class="ico">${ic('store')}</div><div class="t"><b>${esc(s.n)}<i class="mine">моё</i></b><span>${esc(s.mat||'')}${s.r?' · '+'★'.repeat(s.r):''}</span></div><div class="chev">${ic('chevron-right')}</div></div>
     <div class="card-b"><div class="kv">
       ${s.site?`<div><span>Контакт</span><b>${supLink(s.site)}</b></div>`:''}
       ${s.mat?`<div><span>Материалы</span>${esc(s.mat)}</div>`:''}
@@ -137,12 +139,12 @@ function renderBrands(){
       <div><span>Оценка</span>${stars(+s.r||0)}</div>
       ${s.note?`<div><span>Заметка</span><span style="width:auto;color:var(--text);white-space:pre-wrap">${esc(s.note)}</span></div>`:''}
       <div><span>Добавлен</span>${esc(s.d||'')}</div>
-    </div><div class="row"><button class="btn2" data-edit="${i}">✏️ Изменить</button><button class="btn2 del" data-del="${i}" style="font-size:14px">Удалить</button></div></div></div>`).join('')
+    </div><div class="row"><button class="btn2" data-edit="${i}">Изменить</button><button class="btn2 del" data-del="${i}" style="font-size:14px">Удалить</button></div></div></div>`).join('')
     +`<div class="chips-lbl" style="margin-top:14px">Популярные марки</div>`:'';
   const B=FIL_BRANDS.filter(m);
   $('brandlist').innerHTML=B.map(b=>card('🧵',b.n,`${b.c} · ${b.lines}`,`<div class="kv">
       <div><span>Страна</span>${b.c}</div><div><span>Линейки</span>${b.lines}</div><div><span>Катушка</span>${b.spool}</div><div><span>Сайт</span>${link(b.site)}</div></div>
-      <div class="tip">💡 ${b.notes}</div>`)).join('')+(B.length||mine.length?`<div class="warn">⚠️ Линейки и катушки меняются — проверяй на сайте производителя. Картонные катушки в CFS/AMS используй с переходными кольцами.</div>`:emptyBox('🧵','Ничего не нашлось','Попробуй другое название, материал или страну.'));
+      <div class="tip">${b.notes}</div>`)).join('')+(B.length||mine.length?`<div class="warn">Линейки и катушки меняются — проверяй на сайте производителя. Картонные катушки в CFS/AMS используй с переходными кольцами.</div>`:emptyBox('🧵','Ничего не нашлось','Попробуй другое название, материал или страну.'));
 }
 let editIdx=-1;
 const SF=['n','site','mat','price','r','note'];
@@ -157,7 +159,7 @@ $('sup-toggle').onclick=()=>openForm(-1);
 $('sf-cancel').onclick=closeForm;
 $('sf-save').onclick=()=>{
   const o={};SF.forEach(k=>o[k]=$('sf-'+k).value.trim());o.r=+o.r||0;
-  if(!o.n){shake($('sf-n'));toast('Как называется магазин? Без названия не сохраню 🙂');return}
+  if(!o.n){shake($('sf-n'));toast('Как называется магазин? Без названия не сохраню');return}
   const S=store.get('k2suppliers',[]),was=editIdx>=0&&S[editIdx];
   if(was){o.d=S[editIdx].d;S[editIdx]=o}else{o.d=today();S.unshift(o)}
   store.set('k2suppliers',S);closeForm();renderBrands();buzz(10);
@@ -188,13 +190,13 @@ function toolsHTML(){
     <div><label>Цена за кВт·ч</label><input class="f" type="number" inputmode="decimal" id="c-kwh" value="${c.kwh}"></div>
     <div><label>Валюта</label><input class="f" id="c-cur" value="${esc(c.cur)}"></div>
    </div><div class="res" id="c-res"></div>
-   <div class="tip">💡 Вес и время показывает слайсер после нарезки. Средняя мощность большинства принтеров при печати PLA — 100–200 Вт, с горячей камерой больше.</div>`)
+   <div class="tip">Вес и время показывает слайсер после нарезки. Средняя мощность большинства принтеров при печати PLA — 100–200 Вт, с горячей камерой больше.</div>`)
   +card('📏','Сколько осталось на катушке','метры по весу (пруток 1,75 мм)',`
    <div class="fgrid">
     <div><label>Материал</label><select class="f" id="c-mat">${[['1.24','PLA'],['1.27','PETG'],['1.04','ABS'],['1.07','ASA'],['1.20','PC'],['1.14','PA (нейлон)'],['1.21','TPU']].map(([v,l])=>`<option value="${v}" ${v===String(c.mat)?'selected':''}>${l}</option>`).join('')}</select></div>
     <div><label>Вес пластика, г</label><input class="f" type="number" inputmode="decimal" id="c-net" value="${c.net}"></div>
    </div><div class="res" id="c-res2"></div>
-   <div class="tip">💡 Взвесь катушку на кухонных весах и вычти вес пустой катушки (часто 150–250 г, пишут на сайте производителя).</div>`)
+   <div class="tip">Взвесь катушку на кухонных весах и вычти вес пустой катушки (часто 150–250 г, пишут на сайте производителя).</div>`)
   +card('🔄','Пересчёт ширины линии и расхода','сколько мм³/с ты просишь у хотэнда',`
    <div class="fgrid">
     <div><label>Скорость, мм/с</label><input class="f" type="number" inputmode="decimal" id="c-sp" value="${c.sp||200}"></div>
@@ -302,7 +304,7 @@ function renderV(msg){
   $('vlist').innerHTML=items.length?items.slice(0,60).map(it=>`<a class="vid" href="https://www.youtube.com/watch?v=${it.v}" target="_blank" rel="noopener">
     <div class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${it.v}/mqdefault.jpg" onerror="this.remove()"></div>
     <div class="vt"><b>${esc(it.t)}</b><span>${esc(it.c.n)} · ${ago(it.d)}</span></div></a>`).join('')
-    :(vbusy?emptyBox('🎬','Собираю ролики…','Секунду, спрашиваю у YouTube.'):emptyBox('📡','Тут пока пусто','Подключись к интернету и нажми «↻ Обновить» — подтяну свежие ролики.'));
+    :(vbusy?emptyBox('🎬','Собираю ролики…','Секунду, спрашиваю у YouTube.'):emptyBox('📡','Тут пока пусто','Подключись к интернету и нажми «Обновить» — подтяну свежие ролики.'));
   renderVC();
 }
 function renderVC(){
@@ -333,7 +335,7 @@ $('vc-add').onclick=async()=>{
   msg.textContent='Ищу канал на YouTube…';$('vc-add').disabled=true;
   try{
     const id=await resolveChannel(raw);
-    if(allChannels().some(c=>c.id===id))throw new Error('Этот канал уже есть в ленте 👍');
+    if(allChannels().some(c=>c.id===id))throw new Error('Этот канал уже есть в ленте');
     const xml=await fetchText('https://www.youtube.com/feeds/videos.xml?channel_id='+id);
     const d=new DOMParser().parseFromString(xml,'application/xml');
     const n=((d.getElementsByTagName('title')[0]||{}).textContent||id).trim();
@@ -341,7 +343,7 @@ $('vc-add').onclick=async()=>{
     const ru=/[а-яё]/i.test(n+' '+items.map(x=>x.t).join(' '));
     const M=store.get('k2channels',[]);M.push({id,n,f:$('vc-feed').value,l:ru?'ru':'en'});store.set('k2channels',M);
     const cache=store.get('k2vcache',{});cache[id]={at:Date.now(),items};store.set('k2vcache',cache);
-    msg.textContent=`Готово! «${n}» теперь в ленте 🎉`;$('vc-in').value='';buzz(10);
+    msg.textContent=`Готово! «${n}» теперь в ленте`;$('vc-in').value='';buzz(10);
     if($('vc-feed').value!==vfeed){vfeed=$('vc-feed').value;[...$('vseg').children].forEach(x=>x.classList.toggle('on',x.dataset.v===vfeed))}
     vlang='all';vch=id;renderV();
   }catch(e){msg.textContent=(e.name==='AbortError'?'YouTube долго не отвечает — проверь интернет и попробуй ещё раз':e.message==='Failed to fetch'?'Нет связи с YouTube — проверь интернет':e.message)}
@@ -379,7 +381,7 @@ function renderM(popK){
   const st=store.get('k2care',{});
   $('mlist').innerHTML=M.map(g=>{
     const done=grpDone(g,st),n=g.items.length,pct=Math.round(done/n*100);
-    return `<div class="card ${done===n?'full':''}"><div class="grp-h"><b>${g.g}<em>${done===n?'всё сделано 🧡':done+' из '+n}</em></b>${done?`<button class="reset" data-g="${g.id}">Сбросить</button>`:''}</div>
+    return `<div class="card ${done===n?'full':''}"><div class="grp-h"><b>${g.g}<em>${done===n?'всё сделано':done+' из '+n}</em></b>${done?`<button class="reset" data-g="${g.id}">Сбросить</button>`:''}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     ${g.items.map((it,i)=>`<div class="check ${st[g.id+i]?'done':''} ${popK===g.id+i?'pop':''}" data-k="${g.id+i}"><div class="box"></div><div class="ct"><span>${it[0]}</span>${it[1]?`<small>${it[1]}</small>`:''}${st[g.id+i]?`<small class="when">✓ сделано ${esc(st[g.id+i])}</small>`:''}</div></div>`).join('')}</div>`}).join('');
 }
@@ -392,7 +394,7 @@ $('mlist').onclick=e=>{
   const k=c.dataset.k;if(st[k])delete st[k];else st[k]=today();
   store.set('k2care',st);renderM(st[k]?k:'');buzz(st[k]?12:6);
   const g=M.find(g=>k.startsWith(g.id)&&/^\d+$/.test(k.slice(g.id.length)));
-  if(st[k]&&g&&grpDone(g,st)===g.items.length){confetti();buzz([20,60,20]);toast('Всё сделано! Принтер скажет спасибо 🧡')}
+  if(st[k]&&g&&grpDone(g,st)===g.items.length){confetti();buzz([20,60,20]);toast('Всё сделано! Принтер скажет спасибо')}
 };
 
 /* ================= ЗАМЕТКИ ================= */
@@ -404,7 +406,7 @@ $('nadd').onclick=()=>{
   const t=$('nt').value.trim(),b=$('nb').value.trim();
   if(!t&&!b){shake($('nt'));toast('Напиши хоть пару слов — название или настройки');return}
   const N=store.get('k2notes',[]);N.unshift({t,b,d:today()});
-  store.set('k2notes',N);$('nt').value='';$('nb').value='';renderN();buzz(10);toast('Записал! 📝');
+  store.set('k2notes',N);$('nt').value='';$('nb').value='';renderN();buzz(10);toast('Записал!');
 };
 $('nlist').onclick=e=>{const d=e.target.closest('.del');if(!d)return;
   const i=+d.dataset.i,N=store.get('k2notes',[]),[gone]=N.splice(i,1);store.set('k2notes',N);renderN();buzz(15);
