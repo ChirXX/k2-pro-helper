@@ -180,18 +180,8 @@ $('mseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 /* ================= СПРАВОЧНИК ================= */
 let gs=GUIDE[0].sec;
 function toolsHTML(){
-  const c=store.get('k2calc',{w:50,kg:20,h:3,watt:150,kwh:0.25,cur:'€',mat:'1.24',net:500});
-  return card('🧮','Стоимость печати','пластик + электричество',`
-   <div class="fgrid">
-    <div><label>Вес модели, г</label><input class="f" type="number" inputmode="decimal" id="c-w" value="${c.w}"></div>
-    <div><label>Цена катушки за 1 кг</label><input class="f" type="number" inputmode="decimal" id="c-kg" value="${c.kg}"></div>
-    <div><label>Время печати, ч</label><input class="f" type="number" inputmode="decimal" id="c-h" value="${c.h}"></div>
-    <div><label>Мощность в среднем, Вт</label><input class="f" type="number" inputmode="decimal" id="c-watt" value="${c.watt}"></div>
-    <div><label>Цена за кВт·ч</label><input class="f" type="number" inputmode="decimal" id="c-kwh" value="${c.kwh}"></div>
-    <div><label>Валюта</label><input class="f" id="c-cur" value="${esc(c.cur)}"></div>
-   </div><div class="res" id="c-res"></div>
-   <div class="tip">Вес и время показывает слайсер после нарезки. Средняя мощность большинства принтеров при печати PLA — 100–200 Вт, с горячей камерой больше.</div>`)
-  +card('📏','Сколько осталось на катушке','метры по весу (пруток 1,75 мм)',`
+  const c={mat:'1.24',net:500,...store.get('k2calc',{})};
+  return card('📏','Сколько осталось на катушке','метры по весу (пруток 1,75 мм)',`
    <div class="fgrid">
     <div><label>Материал</label><select class="f" id="c-mat">${[['1.24','PLA'],['1.27','PETG'],['1.04','ABS'],['1.07','ASA'],['1.20','PC'],['1.14','PA (нейлон)'],['1.21','TPU']].map(([v,l])=>`<option value="${v}" ${v===String(c.mat)?'selected':''}>${l}</option>`).join('')}</select></div>
     <div><label>Вес пластика, г</label><input class="f" type="number" inputmode="decimal" id="c-net" value="${c.net}"></div>
@@ -206,11 +196,8 @@ function toolsHTML(){
 }
 function calc(){
   const n=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>=0?v:0};
-  const c={w:n('c-w'),kg:n('c-kg'),h:n('c-h'),watt:n('c-watt'),kwh:n('c-kwh'),cur:$('c-cur').value.trim()||'€',mat:$('c-mat').value,net:n('c-net'),sp:n('c-sp'),lh:n('c-lh'),lw:n('c-lw')};
+  const c={...store.get('k2calc',{}),mat:$('c-mat').value,net:n('c-net'),sp:n('c-sp'),lh:n('c-lh'),lw:n('c-lw')}; // цены в том же k2calc — не затирать
   store.set('k2calc',c);
-  const f=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+esc(c.cur);
-  const mat=c.w/1000*c.kg,el=c.watt/1000*c.h*c.kwh;
-  $('c-res').innerHTML=`<div><span>Пластик</span><b>${f(mat)}</b></div><div><span>Электричество</span><b>${f(el)}</b></div><div class="tot"><span>Итого</span><span>${f(mat+el)}</span></div>`;
   const gpm=Math.PI*0.0875*0.0875*100*parseFloat(c.mat); // г на метр
   $('c-res2').innerHTML=`<div class="tot" style="border:none;margin:0;padding:0"><span>Осталось</span><span>≈ ${Math.round(c.net/gpm)} м</span></div><div><span>1 метр весит</span><b>${gpm.toFixed(2).replace('.',',')} г</b></div>`;
   const mvs=c.sp*c.lh*c.lw;
@@ -233,7 +220,7 @@ $('gq').oninput=renderG;
 
 /* ================= ИНСТРУМЕНТЫ ================= */
 // плитки сверху — быстрый переход к нужному калькулятору (открывают карточку и прокручивают к ней)
-const TOOLS=[['🧮','Стоимость печати','c-w'],['📏','Остаток катушки','c-net'],['🔄','Расход, мм³/с','c-sp'],
+const TOOLS=[['📏','Остаток катушки','c-net'],['🔄','Расход, мм³/с','c-sp'],
   ['🧪','Экструдер','k-old'],['🌊','Поток','k-fr'],['🗼','Pressure Advance','k-ps'],['🌡️','Башни','k-ts'],['📐','Усадка','k-de'],['🔩','Крепёж и допуски','t-fast']];
 function renderTools(){
   const F=GUIDE.find(s=>s.tool);

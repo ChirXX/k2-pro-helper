@@ -6,7 +6,7 @@
    Управление (если включено в настройках принтера): пауза, продолжение, стоп, подсветка, температуры, скорость.
    Опасные действия — только после подтверждения. */
 const PR_TYPES=[['creality','Creality K1 / K2 / Hi / Ender-3 V3'],['moonraker','Klipper (Moonraker): Voron, Qidi, Sovol…']];
-const PS={notif:{},job:null,gen:0,form:null,idx:0,ws:null,timer:null,hb:null,data:{},type:'',at:0,status:'off',err:'',cam:false,camPc:null,triedNoProto:false,lastState:'',startedFor:-1};
+const PS={notif:{},gen:0,form:null,idx:0,ws:null,timer:null,hb:null,data:{},type:'',at:0,status:'off',err:'',cam:false,camPc:null,triedNoProto:false,lastState:'',startedFor:-1};
 const prList=()=>store.get('k2printers',[]);
 // главный экран: нативный мост (HomePlugin.java) и его состояние
 const HOME=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Home;
@@ -114,12 +114,9 @@ function onTelemetry(v){
   if(PS.lastState&&PS.lastState!=='error'&&v.s==='error'){buzz([200,100,200]);toast('Принтер сообщает об ошибке')}
   const P=prList()[PS.idx];
   if(P){
-    try{jAuto(P,v,PS.job)}catch(e){}
+    try{jAuto(P,v)}catch(e){}
     notifySync(P,v);
   }
-  // помним последнюю активную печать — чтобы записать её, если её остановят
-  if(['printing','paused','preparing'].includes(v.s)&&v.file)PS.job={file:v.file,elapsed:v.elapsed,mm:v.mm};
-  else if(v.s!=='done')PS.job=null;
   PS.lastState=v.s;lastView=v;renderPrinter();
   if(P&&HOME())HOME().status({host:P.host,view:v}).catch(()=>{});
 }
