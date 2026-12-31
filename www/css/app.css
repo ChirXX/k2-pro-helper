@@ -392,3 +392,31 @@ body.pip #toast,body.pip #sheet{display:none}
 .mst>span{white-space:nowrap}
 .mst{gap:6px;font-size:11.5px}
 .mst .ic{margin-right:2px}
+
+/* Цена печати */
+.pp-start{padding:18px 16px 8px}
+.pp-start>b{font-size:18px;font-weight:600}
+.pp-start p{color:var(--muted);font-size:14.5px;margin-top:4px}
+.pp-start .btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 4px}
+.pp-start .btn2{width:100%}
+.pp-top{display:flex;align-items:center;gap:14px;padding:16px 16px 4px}
+.pp-top canvas,.pp-ico{flex:none;width:112px;height:112px;background:var(--surface2);border-radius:14px}
+.pp-ico{display:grid;place-items:center;width:64px;height:64px;font-size:26px;color:var(--accent)}
+.pp-n{min-width:0}
+.pp-n b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.pp-n span{display:block;color:var(--muted);font-size:13.5px}
+#pp-out{padding:8px 16px 16px}
+.pp-price span,.pp-price small{display:block;color:var(--muted);font-size:14px}
+.pp-price b{display:block;font-size:44px;font-weight:600;letter-spacing:-1.5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pp-st{margin-top:12px}
+.pp-st .stat b{font-size:14px}
+#pp-out .sub{margin:12px 2px 0;font-size:13px}
+.pp details{border-top:1px solid var(--line);padding:0 16px}
+.pp details[open]{padding-bottom:16px}
+.pp summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none;color:var(--muted)}
+.pp summary::-webkit-details-marker{display:none}
+.pp summary b{flex:1;color:var(--text);font-size:15px;font-weight:600}
+.pp details[open] summary .ic:last-child{transform:rotate(90deg)}
+.pp details .sub{margin:10px 2px 0;font-size:13px}
+.j-rep{margin:0 0 12px}
+.j-rep .btn2{width:100%;margin-top:10px}

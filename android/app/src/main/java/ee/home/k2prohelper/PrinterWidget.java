@@ -198,24 +198,29 @@ public class PrinterWidget extends AppWidgetProvider {
             if (src == null) return;
             String host = P.optString("host"), f = src.optString("file");
             double dur = src.optDouble("elapsed", 0);
-            String key = host + "|" + f + "|" + Math.round(dur / 600);
+            double mm = src.optDouble("mm", 0);
+            long now = System.currentTimeMillis();
+            // когда в последний раз видели эту печать идущей: отличает новую печать того же файла от висящего «Готово»
+            boolean seen = active(prev) && f.equals(prev.optString("file"));
+            long act = seen ? prev.optLong("at", 0) : 0;
             SharedPreferences p = prefs(ctx);
-            JSONArray keys = new JSONArray(p.getString("recKeys", "[]"));
-            for (int i = 0; i < keys.length(); i++) if (key.equals(keys.optString(i))) return;
+            JSONObject last = new JSONObject(p.getString("lastRec", "{}")), was = last.optJSONObject(host);
+            if (was != null && f.equals(was.optString("f"))
+                    && PrintMatch.same(was.optLong("at"), was.optDouble("dur", 0), was.optDouble("mm", 0), now, dur, mm, act)) return;
             JSONObject e = new JSONObject();
-            e.put("at", System.currentTimeMillis());
+            e.put("at", now);
+            e.put("act", act);
+            if (seen) e.put("bedT", prev.optDouble("bedT", 0));
             e.put("f", f);
             e.put("h", host);
             e.put("pr", P.optString("n", "").isEmpty() ? host : P.optString("n"));
             e.put("dur", Math.round(dur));
-            e.put("mm", Math.round(src.optDouble("mm", 0)));
+            e.put("mm", Math.round(mm));
             e.put("res", res);
             JSONArray L = new JSONArray(p.getString("prints", "[]"));
             L.put(e);
-            keys.put(key);
-            JSONArray k2 = new JSONArray();
-            for (int i = Math.max(0, keys.length() - 50); i < keys.length(); i++) k2.put(keys.get(i));
-            p.edit().putString("prints", L.toString()).putString("recKeys", k2.toString()).apply();
+            last.put(host, new JSONObject().put("f", f).put("at", now).put("dur", dur).put("mm", mm));
+            p.edit().putString("prints", L.toString()).putString("lastRec", last.toString()).remove("recKeys").apply();
         } catch (Exception ignored) {}
     }
 
