@@ -3,7 +3,7 @@
   "appName": "3D Помощник",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#0A0C0B",
+    "backgroundColor": "#16181D",
     "adjustMarginsForEdgeToEdge": "force",
     "allowMixedContent": true
   },
@@ -13,7 +13,7 @@
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_print",
-      "iconColor": "#16A34A"
+      "iconColor": "#167A3E"
     }
   }
 }

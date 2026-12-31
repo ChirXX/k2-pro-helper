@@ -1,9 +1,9 @@
 /* Идеи → Модели: поиск по MakerWorld и Printables.
    Открытые поисковые API этих сайтов (без ключей). На телефоне запросы идут через CapacitorHttp.
    Модели с пометкой 18+ (nsfw) не показываем. Скачивание — на странице модели. */
-const MOD_IDEAS=[['','🔥 Популярное'],['organizer','Органайзеры'],['kitchen','Кухня'],['home decor','Для дома'],['desk','Рабочий стол'],
+const MOD_IDEAS=[['','Популярное'],['organizer','Органайзеры'],['kitchen','Кухня'],['home decor','Для дома'],['desk','Рабочий стол'],
   ['toy','Игрушки'],['gift','Подарки'],['print in place','Без сборки'],['3d printer upgrade','Для принтера'],['garden','Сад'],['car','Авто'],['tool','Инструменты']];
-const MOD_SRC=[['all','Все сайты'],['mw','MakerWorld'],['pr','Printables'],['fav','★ Сохранённые']];
+const MOD_SRC=[['all','Все сайты'],['mw','MakerWorld'],['pr','Printables'],['fav','Сохранённые']];
 const MS={q:'',idea:'',src:'all',page:0,items:[],busy:false,more:false,started:false,seq:0};
 const PAGE=12;
 
@@ -36,7 +36,7 @@ function modCard(m,fav){
   const on=fav.has(modKey(m));
   return `<div class="mod"><a class="mimg" href="${esc(m.url)}" target="_blank" rel="noopener">${m.img?`<img loading="lazy" alt="" src="${esc(m.img)}" data-full="${esc(m.full)}" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.remove()}">`:''}<span class="msrc ${m.s}">${m.s==='mw'?'MakerWorld':'Printables'}</span>${m.paid?'<span class="mpaid">платная</span>':''}</a>
     <div class="mt"><a href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc(m.t)}</b></a><span>${esc(m.a)}</span>
-    <div class="mst"><span>♥ ${kfmt(m.l)}</span><span>⬇ ${kfmt(m.dl)}</span><button class="mfav ${on?'on':''}" data-fav="${esc(modKey(m))}" aria-label="Сохранить">${on?'★':'☆'}</button></div></div></div>`;
+    <div class="mst"><span>${ic('heart')}${kfmt(m.l)}</span><span>${ic('download')}${kfmt(m.dl)}</span><button class="mfav ${on?'on':''}" data-fav="${esc(modKey(m))}" aria-label="Сохранить">${ic('star')}</button></div></div></div>`;
 }
 function otherSites(){
   const q=MS.q||MS.idea;if(!q)return '';const u=encodeURIComponent(q);
@@ -55,7 +55,7 @@ function renderMods(msg){
   if(MS.src==='fav'){
     st.textContent=favList.length?'Сохранено моделей: '+favList.length:'';$('mmore').hidden=true;$('mother').innerHTML='';
     $('modlist').innerHTML=favList.length?`<div class="mgrid">${favList.map(m=>modCard(m,fav)).join('')}</div>`
-      :emptyBox('⭐','Пока ничего не сохранено','Нажми ☆ на понравившейся модели — она появится здесь и будет доступна без интернета.');
+      :emptyBox('⭐','Пока ничего не сохранено','Нажми звёздочку на понравившейся модели — она появится здесь и будет доступна без интернета.');
     return;
   }
   st.textContent=msg!=null?msg:MS.busy?'Ищу модели…':'';
@@ -94,7 +94,7 @@ $('modlist').addEventListener('click',e=>{const b=e.target.closest('[data-fav]')
   const k=b.dataset.fav,L=store.get('k2models',[]),i=L.findIndex(m=>modKey(m)===k);
   if(i>=0){const [gone]=L.splice(i,1);store.set('k2models',L);renderMods();buzz(8);
     toast('Убрано из сохранённых',()=>{const L2=store.get('k2models',[]);L2.splice(i,0,gone);store.set('k2models',L2);renderMods()})}
-  else{const m=MS.items.find(m=>modKey(m)===k);if(!m)return;L.unshift(m);store.set('k2models',L);renderMods();buzz(12);toast('Сохранено ⭐ — смотри в «★ Сохранённые»')}
+  else{const m=MS.items.find(m=>modKey(m)===k);if(!m)return;L.unshift(m);store.set('k2models',L);renderMods();buzz(12);toast('Сохранено — смотри в «Сохранённые»')}
 });
 $('iseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   [...$('iseg').children].forEach(x=>x.classList.toggle('on',x===b));

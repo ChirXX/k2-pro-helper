@@ -198,24 +198,29 @@ public class PrinterWidget extends AppWidgetProvider {
             if (src == null) return;
             String host = P.optString("host"), f = src.optString("file");
             double dur = src.optDouble("elapsed", 0);
-            String key = host + "|" + f + "|" + Math.round(dur / 600);
+            double mm = src.optDouble("mm", 0);
+            long now = System.currentTimeMillis();
+            // когда в последний раз видели эту печать идущей: отличает новую печать того же файла от висящего «Готово»
+            boolean seen = active(prev) && f.equals(prev.optString("file"));
+            long act = seen ? prev.optLong("at", 0) : 0;
             SharedPreferences p = prefs(ctx);
-            JSONArray keys = new JSONArray(p.getString("recKeys", "[]"));
-            for (int i = 0; i < keys.length(); i++) if (key.equals(keys.optString(i))) return;
+            JSONObject last = new JSONObject(p.getString("lastRec", "{}")), was = last.optJSONObject(host);
+            if (was != null && f.equals(was.optString("f"))
+                    && PrintMatch.same(was.optLong("at"), was.optDouble("dur", 0), was.optDouble("mm", 0), now, dur, mm, act)) return;
             JSONObject e = new JSONObject();
-            e.put("at", System.currentTimeMillis());
+            e.put("at", now);
+            e.put("act", act);
+            if (seen) e.put("bedT", prev.optDouble("bedT", 0));
             e.put("f", f);
             e.put("h", host);
             e.put("pr", P.optString("n", "").isEmpty() ? host : P.optString("n"));
             e.put("dur", Math.round(dur));
-            e.put("mm", Math.round(src.optDouble("mm", 0)));
+            e.put("mm", Math.round(mm));
             e.put("res", res);
             JSONArray L = new JSONArray(p.getString("prints", "[]"));
             L.put(e);
-            keys.put(key);
-            JSONArray k2 = new JSONArray();
-            for (int i = Math.max(0, keys.length() - 50); i < keys.length(); i++) k2.put(keys.get(i));
-            p.edit().putString("prints", L.toString()).putString("recKeys", k2.toString()).apply();
+            last.put(host, new JSONObject().put("f", f).put("at", now).put("dur", dur).put("mm", mm));
+            p.edit().putString("prints", L.toString()).putString("lastRec", last.toString()).remove("recKeys").apply();
         } catch (Exception ignored) {}
     }
 
@@ -273,14 +278,24 @@ public class PrinterWidget extends AppWidgetProvider {
 
     private static String stateText(String s) {
         switch (s) {
-            case "printing": return "🟢 Печатает";
-            case "preparing": return "🟡 Готовится";
-            case "paused": return "⏸️ Пауза";
-            case "done": return "✅ Готово";
-            case "stopped": return "⏹️ Остановлена";
-            case "error": return "🔴 Ошибка";
-            case "selftest": return "🔧 Самопроверка";
-            default: return "⚪ Свободен";
+            case "printing": return "Печатает";
+            case "preparing": return "Готовится";
+            case "paused": return "Пауза";
+            case "done": return "Готово";
+            case "stopped": return "Остановлена";
+            case "error": return "Ошибка";
+            case "selftest": return "Самопроверка";
+            default: return "Свободен";
+        }
+    }
+
+    /** Цвет точки перед состоянием. */
+    private static int stateColor(String s) {
+        switch (s) {
+            case "printing": case "done": return R.color.w_acc;
+            case "preparing": case "paused": case "selftest": return R.color.w_warn;
+            case "error": return R.color.w_danger;
+            default: return R.color.w_idle;
         }
     }
 
@@ -289,6 +304,7 @@ public class PrinterWidget extends AppWidgetProvider {
         SharedPreferences p = prefs(ctx);
         JSONObject P = printer(ctx);
         rv.setOnClickPendingIntent(R.id.w_root, open(ctx, "printer", 10));
+        rv.setViewVisibility(R.id.w_dot, View.GONE);
         if (P == null) {
             rv.setTextViewText(R.id.w_name, "3D Помощник");
             rv.setTextViewText(R.id.w_state, "Принтер не добавлен");
@@ -306,7 +322,7 @@ public class PrinterWidget extends AppWidgetProvider {
         rv.setViewVisibility(R.id.w_upd, View.VISIBLE);
         String upd;
         if (busy) upd = "обновляю…";
-        else if (err != null) upd = "⚠ " + err;
+        else if (err != null) upd = err;
         else if (v != null) upd = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(v.optLong("at")));
         else upd = "";
         rv.setTextViewText(R.id.w_upd, upd);
@@ -321,6 +337,8 @@ public class PrinterWidget extends AppWidgetProvider {
             String s = v.optString("s", "idle");
             boolean job = active(v) || "done".equals(s);
             rv.setTextViewText(R.id.w_state, stateText(s));
+            rv.setViewVisibility(R.id.w_dot, View.VISIBLE);
+            rv.setInt(R.id.w_dot, "setColorFilter", ctx.getColor(stateColor(s)));
             rv.setTextViewText(R.id.w_file, job ? v.optString("file") : "");
             rv.setViewVisibility(R.id.w_file, job && !v.optString("file").isEmpty() ? View.VISIBLE : View.GONE);
             double prog = v.optDouble("prog", 0);
@@ -350,11 +368,11 @@ public class PrinterWidget extends AppWidgetProvider {
         // принтер не отвечает (скорее всего, мы не дома) → вместо камеры кнопка Creality Cloud
         boolean away = err != null && "creality".equals(P.optString("type", "creality"));
         if (away) {
-            rv.setTextViewText(R.id.w_cam, "☁ Cloud");
+            rv.setTextViewText(R.id.w_cam, "Cloud");
             rv.setOnClickPendingIntent(R.id.w_cam, PendingIntent.getActivity(ctx, 12, cloudIntent(ctx),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         } else {
-            rv.setTextViewText(R.id.w_cam, "📷 Камера");
+            rv.setTextViewText(R.id.w_cam, "Камера");
             rv.setOnClickPendingIntent(R.id.w_cam, open(ctx, "cam", 11));
         }
         boolean ctl = P.optBoolean("ctl", true) && v != null;
@@ -362,7 +380,7 @@ public class PrinterWidget extends AppWidgetProvider {
         boolean light = ctl && v.has("light");
         rv.setViewVisibility(R.id.w_light, light ? View.VISIBLE : View.GONE);
         if (light) {
-            rv.setTextViewText(R.id.w_light, v.optBoolean("light") ? "💡 Выкл." : "💡 Вкл.");
+            rv.setTextViewText(R.id.w_light, v.optBoolean("light") ? "Свет выкл." : "Свет вкл.");
             rv.setOnClickPendingIntent(R.id.w_light, pi(ctx, A_LIGHT, 3));
         }
         boolean canPause = ctl && ("printing".equals(s) || "preparing".equals(s));
@@ -370,12 +388,14 @@ public class PrinterWidget extends AppWidgetProvider {
         rv.setViewVisibility(R.id.w_pause, canPause || canResume ? View.VISIBLE : View.GONE);
         if (canPause) {
             boolean armed = System.currentTimeMillis() < p.getLong("armUntil", 0);
-            rv.setTextViewText(R.id.w_pause, armed ? "Точно? ⏸" : "⏸ Пауза");
+            rv.setTextViewText(R.id.w_pause, armed ? "Точно?" : "Пауза");
             rv.setInt(R.id.w_pause, "setBackgroundResource", armed ? R.drawable.widget_btn_warn : R.drawable.widget_btn);
+            rv.setTextColor(R.id.w_pause, ctx.getColor(armed ? R.color.w_bg : R.color.w_text));
             rv.setOnClickPendingIntent(R.id.w_pause, pi(ctx, A_PAUSE, 4));
         } else if (canResume) {
-            rv.setTextViewText(R.id.w_pause, "▶ Дальше");
+            rv.setTextViewText(R.id.w_pause, "Дальше");
             rv.setInt(R.id.w_pause, "setBackgroundResource", R.drawable.widget_btn_acc);
+            rv.setTextColor(R.id.w_pause, ctx.getColor(R.color.w_on_acc));
             rv.setOnClickPendingIntent(R.id.w_pause, pi(ctx, A_RESUME, 5));
         }
         return rv;
